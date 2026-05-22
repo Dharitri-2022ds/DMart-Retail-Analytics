@@ -1,0 +1,17 @@
+# Dataset Description
+
+This project uses a simulated DMart retail dataset.
+
+## Fact Tables:
+- Sales
+- Returns
+- Inventory
+- Purchase
+- Targets
+
+## Dimensions:
+- Customer
+- Product
+- Store
+- Date
+- Vendor

@@ -1,0 +1,253 @@
+# KPI Definitions
+
+## Total Sales/ Total Sales Value /  Total Revenue
+SUM of NetSales from Fact_Sales
+
+## Total Profit
+SUM of Margin from Fact_Sales
+
+## Profit Margin %
+DIVIDE([Total Profit], [Total Sales Value],0)
+
+## YoY Growth %  
+[Total Sales Value] - [Sales LY]/[Sales LY]
+
+## Average Basket Size 
+[Total Sales Value]/ [Total Orders]
+
+## Total Sales Target 
+CALCULATE(
+    SUM(Fact_Targets[Sales_Target]),
+    TREATAS(
+        VALUES(Dim_Date[YearMonth]),
+        Fact_Targets[YearMonth]
+    )
+)
+
+
+## Target Achievement % 
+[Total Sales Value]/ [Total Sales Target]
+
+## Sales Variance  
+[Total Sales Value] - [Total Sales Target]
+
+## Variance % 
+[Sales Variance]/ [Total Sales Target]
+
+## Top Store Sales 
+MAXX(
+    TOPN(1, ALL(Dim_Store[StoreName]), [Total Sales Value], DESC),
+    [Total Sales Value]
+)
+
+
+## Worst Store Sales 
+MAXX(
+    TOPN(1, ALL(Dim_Store[StoreName]), [Total Sales Value], ASC),
+    [Total Sales Value]
+)
+
+
+## Overall Variance % 
+FORMAT(
+    DIVIDE([Total Sales Value] - [Total Sales Target], [Total Sales Target]),
+    "0.0%"
+)
+
+
+## Total Sales Qty 
+SUM of Quantity from Fact_Sales
+
+## Category Count 
+DISTINCTCOUNT of Category from Dim_Product
+
+## Total SKUs  
+DISTINCTCOUNT of ProductName from Dim_Product
+
+## Avg Sales per SKU = 
+[Total Sales Value]/ [Total SKUs]
+
+
+## Loss Making SKUs 
+VAR _count =
+    CALCULATE(
+        DISTINCTCOUNT(Dim_Product[ProductName]),
+        FILTER(
+            VALUES(Dim_Product[ProductName]),
+            [Total Profit] < 0
+        )
+    )
+RETURN
+COALESCE(_count, 0)
+
+
+## Total Closing Stock 
+SUM of ClosingStock from Fact_Inventory
+
+
+## Total Inventory Value 
+SUMX(
+    Fact_Inventory,
+    Fact_Inventory[ClosingStock] *
+    RELATED(Dim_Product[MRP])
+)
+
+
+## Stock Turnover 
+[Total Sales Value] / [Average Inventory]
+
+
+## Days of Inventory 
+365 / [Stock Turnover] 
+
+
+## Dead Stock Qty  
+SUMX(
+    VALUES(Dim_Product[ProductKey]),
+    VAR SalesQty = CALCULATE([Total Sales Qty])
+    VAR StockQty = CALCULATE([Total Closing Stock])
+    RETURN
+        IF(
+            (ISBLANK(SalesQty) || SalesQty = 0) && StockQty > 0,
+            StockQty,
+            0
+        )
+)
+
+
+## Dead Stock % 
+[Dead Stock Qty] / [Total Closing Stock]
+
+
+## % Slow Moving Products 
+DIVIDE(
+    CALCULATE(
+        DISTINCTCOUNT(Dim_Product[ProductKey]),
+        FILTER(
+            VALUES(Dim_Product[ProductKey]),
+            [Total Sales Qty]< 150 && [Total Sales Qty] > 0
+        )
+    ),
+    DISTINCTCOUNT(Dim_Product[ProductKey])
+)
+
+
+## Excess Inventory Value 
+CALCULATE(
+    [Total Inventory Value],
+    FILTER(
+        ALL(Dim_Product[ProductKey]),
+        [Days Of Inventory] > 40   -- Threshold (you can parameterize later)
+    )
+)
+
+
+
+## Understock Risk Value 
+CALCULATE(
+    [Total Inventory Value],
+    FILTER(
+        ALL(Dim_Product[ProductKey]),
+        [Days Of Inventory] < 30 && [Total Sales Qty] > 0
+    )
+) 
+
+
+
+## Net Inventory Imbalance 
+[Excess Inventory Value] - [Understock Risk Value]
+
+
+
+## Slow Moving Inventory Value = 
+CALCULATE(
+    [Total Inventory Value],
+    FILTER(
+        ALL(Dim_Product[ProductKey]),   -- NOT entire table
+        [Days Of Inventory] > 35 &&
+        [Days Of Inventory] <= 45
+    )
+)
+
+
+
+## Dead Stock Value = 
+CALCULATE(
+    [Total Inventory Value],
+    FILTER(
+        ALL(Dim_Product),
+        [Days Of Inventory] > 45
+    )
+)
+
+
+
+## Aging Inventory Value 
+CALCULATE(
+    [Total Inventory Value],
+    FILTER(
+        ALL(Dim_Product),
+        [Days Of Inventory] > 40
+    )
+)
+
+
+
+
+## Inventory At Risk % (Store Safe) 
+VAR RiskValue =
+    CALCULATE(
+        [Slow Moving Inventory Value] + [Dead Stock Value]
+    )
+
+VAR TotalValue =
+    CALCULATE(
+        [Total Inventory Value]
+    )
+
+RETURN
+DIVIDE(RiskValue, TotalValue, 0)
+
+
+
+## Total Customers (Current) 
+DISTINCTCOUNT of CustomerKey from Fact_Sales
+
+
+## Revenue per Customer 
+[Total Revenue] / [Total Customers (Current)]
+
+
+
+## Total Transactions 
+DISTINCTCOUNT of BillID from Fact_Sales
+
+
+## AOV
+[Total Revenue] / [Total Transactions]
+
+
+## Purchase Frequency  
+Total Transactions] / [Total Customers (Current)]
+
+
+
+## Repeat Customers = 
+CALCULATE(
+    DISTINCTCOUNT(Fact_Sales[CustomerKey]),
+    FILTER(
+        VALUES(Fact_Sales[CustomerKey]),
+        CALCULATE(DISTINCTCOUNT(Fact_Sales[BillID])) > 1
+    )
+)
+
+
+
+## Repeat Customer % 
+[Repeat Customers] / [Total Customers (Current)]
+
+
+
+## Avg Qty per Customer  
+[Total Sales Qty] / [Total Customers (Current)]
+
