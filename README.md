@@ -77,7 +77,7 @@ The solution is built using a **multi-fact star schema**.
 ---
 
 
-# 📊 Key KPIs
+# 📊 Key KPIs (Business-Focused)
 
 - Total Sales  
 - Total Profit  
@@ -110,7 +110,7 @@ The solution is built using a **multi-fact star schema**.
 
 **Insights:**
 - Overstock and understock identification  
-- Inventory / Stock turnover analysis  
+- Inventory turnover analysis  
 - Dead stock detection  
 
 ---
@@ -161,21 +161,40 @@ The solution is built using a **multi-fact star schema**.
 ---
 
 
+# 📊 Project Presentation
+
+A detailed presentation explaining the end-to-end solution is available here:
+
+📁 `Presentation/Retail-Analytics-Project-Presentation.pdf`
+📌 Note: This is a view-only version for demonstration purposes.
+
+-----
+
+
 # 📁 Project Structure
+
 
 DMart-Retail-Analytics/
 │
 ├── PowerBI_Report/
-│ └── DMart_Retail_Analytics.pbix
+│   └── DMart-Retail-Analytics.pbix
 │
 ├── Documentation/
-│ ├── Dashboard Screenshots
-│ ├── Data Model
-│ └── KPI Definitions
+│   ├── executive_sales_dashboard.png
+│   ├── inventory_efficiency_analysis.png
+│   ├── inventory_optimization_analysis.png
+│   ├── customer_segmentation.png
+│   ├── sales_analysis_categories.png
+│   ├── data_model.png
+│   └── KPI_Definitions.txt
 │
 ├── Dataset/
-│ └── Dataset Description
-
+│   └── dataset_description.txt
+│
+├── Presentation/
+│   └── Retail-Analytics-Project-Presentation.pdf
+│
+└── README.md
 
 ---
 
